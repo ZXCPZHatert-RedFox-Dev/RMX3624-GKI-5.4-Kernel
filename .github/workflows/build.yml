@@ -1,4 +1,4 @@
-name: Build Custom Unisoc ums9230 Kernel 5.4 rev18-Ultimate (KernelSU + A16/A17)
+name: Build Custom Unisoc ums9230 Kernel 5.4 rev20-Ultimate+ (KernelSU + A16/A17)
 
 on:
   workflow_dispatch:
@@ -50,7 +50,7 @@ jobs:
                       print(txt[m.start():m.start()+320])
           '
 
-      - name: Apply Vendor Patches & Set Version rev18-Ultimate
+      - name: Apply Vendor Patches & Set Version rev20-Ultimate+
         working-directory: /home/runner/work/kernel
         run: |
           sed -i 's/return -ENOEXEC;/return 0;/g' kernel/module.c
@@ -131,7 +131,33 @@ jobs:
             -d CONFIG_MODULE_SIG \
             -d CONFIG_MODULE_SIG_FORCE \
             -d CONFIG_LOCALVERSION_AUTO \
-            --set-str CONFIG_LOCALVERSION "-RedFox-rev18-Ultimate+"
+                        -e CONFIG_LRU_GEN \
+            -e CONFIG_LRU_GEN_ENABLED \
+            -d CONFIG_LRU_GEN_STATS \
+            -e CONFIG_HZ_300 \
+            -d CONFIG_HZ_250 \
+            -d CONFIG_HZ_100 \
+            -e CONFIG_PREEMPT \
+            -e CONFIG_SCHED_AUTOGROUP \
+            -e CONFIG_ZRAM_WRITEBACK \
+            -e CONFIG_ZRAM_MEMORY_TRACKING \
+            -e CONFIG_ZSWAP \
+            -e CONFIG_Z3FOLD \
+            -e CONFIG_USERFAULTFD \
+            -e CONFIG_IO_URING \
+            -e CONFIG_FUTEX \
+            -e CONFIG_FUTEX_PI \
+            -e CONFIG_EROFS_FS_PCPU_KTHREAD \
+            -e CONFIG_EROFS_FS_PCPU_KTHREAD_HIPRI \
+            -e CONFIG_TMPFS_XATTR \
+            -e CONFIG_TMPFS_POSIX_ACL \
+            --set-str CONFIG_DEFAULT_TCP_CONG bbr \
+            -d CONFIG_DEBUG_KERNEL \
+            -d CONFIG_DEBUG_INFO \
+            -d CONFIG_SLUB_DEBUG \
+            -d CONFIG_FTRACE \
+            -d CONFIG_PROFILING \
+            --set-str CONFIG_LOCALVERSION "-RedFox-rev20-Ultimate++"
           make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LLVM=1 LLVM_IAS=1 olddefconfig
           grep -E "CONFIG_KSU" out/.config
 
@@ -139,10 +165,10 @@ jobs:
         working-directory: /home/runner/work/kernel
         run: |
           export PATH="/home/runner/work/toolchain/clang/bin:$PATH"
-          make -j$(nproc --all) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LLVM=1 LLVM_IAS=1 KCFLAGS="-Wno-error" HOSTCFLAGS="-Wno-error" Image.gz
+          make -j$(nproc --all) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LLVM=1 LLVM_IAS=1 KCFLAGS="-O3 -mcpu=cortex-a75.cortex-a55 -mtune=cortex-a75.cortex-a55 -Wno-error" HOSTCFLAGS="-Wno-error" Image.gz
 
       - name: Upload Compiled Kernel Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RMX3624-GKI-5.4-Image-rev18-Ultimate
+          name: RMX3624-GKI-5.4-Image-rev20-Ultimate
           path: /home/runner/work/kernel/out/arch/arm64/boot/Image.gz
