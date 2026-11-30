@@ -165,7 +165,7 @@ jobs:
         working-directory: /home/runner/work/kernel
         run: |
           export PATH="/home/runner/work/toolchain/clang/bin:$PATH"
-          make -j$(nproc --all) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LLVM=1 LLVM_IAS=1 KCFLAGS="-O3 -mcpu=cortex-a75.cortex-a55 -mtune=cortex-a75.cortex-a55 -Wno-error" HOSTCFLAGS="-Wno-error" Image.gz
+          make -j$(nproc --all) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LLVM=1 LLVM_IAS=1 KCFLAGS="-Wno-error" HOSTCFLAGS="-Wno-error" Image.gz
 
       - name: Upload Compiled Kernel Artifact
         uses: actions/upload-artifact@v4
