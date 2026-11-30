@@ -1,4 +1,4 @@
-name: Build Custom Unisoc ums9230 Kernel 5.4 rev20-Ultimate+ (KernelSU + A16/A17)
+name: Build Custom Unisoc ums9230 Kernel 5.4 rev21-Final (KernelSU + A16/A17)
 
 on:
   workflow_dispatch:
@@ -50,12 +50,20 @@ jobs:
                       print(txt[m.start():m.start()+320])
           '
 
-      - name: Apply Vendor Patches & Set Version rev20-Ultimate+
+      - name: Apply Vendor Patches & Set Version rev21-Final
         working-directory: /home/runner/work/kernel
         run: |
           sed -i 's/return -ENOEXEC;/return 0;/g' kernel/module.c
           sed -i 's/bool selinux_is_enforcing(void)/bool selinux_is_enforcing(void) { return false; } bool _unused_selinux_is_enforcing(void)/g' security/selinux/include/security.h || true
-          sed -i 's/^EXTRAVERSION =.*/EXTRAVERSION =/g' Makefile && touch .scmversion
+          sed -i 's/^EXTRAVERSION =.*/EXTRAVERSION =/g' Makefile
+          sed -i 's/"pfifo_fast"/"cake"/g' net/core/dev.c net/sched/sch_generic.c || true
+          sed -i 's/int vm_swappiness = 60;/int vm_swappiness = 100;/g' mm/vmscan.c || true
+          sed -i 's/int sysctl_vfs_cache_pressure __read_mostly = 100;/int sysctl_vfs_cache_pressure __read_mostly = 80;/g' fs/dcache.c || true
+          sed -i 's/LATENCY_MULTIPLIER[[:space:]]*(1000)/LATENCY_MULTIPLIER (200)/g' include/linux/cpufreq.h || true
+          sed -i 's/"pfifo_fast"/"cake"/g' net/core/dev.c net/sched/sch_generic.c || true
+          sed -i 's/int vm_swappiness = 60;/int vm_swappiness = 100;/g' mm/vmscan.c || true
+          sed -i 's/int sysctl_vfs_cache_pressure __read_mostly = 100;/int sysctl_vfs_cache_pressure __read_mostly = 80;/g' fs/dcache.c || true
+          sed -i 's/LATENCY_MULTIPLIER[[:space:]]*(1000)/LATENCY_MULTIPLIER (200)/g' include/linux/cpufreq.h || true && touch .scmversion
 
       - name: Configure Kernel (RMX3624 + Native KernelSU + 3GB RAM ZSTD + eBPF + A16/A17)
         working-directory: /home/runner/work/kernel
@@ -152,7 +160,7 @@ jobs:
             -e CONFIG_TMPFS_XATTR \
             -e CONFIG_TMPFS_POSIX_ACL \
             --set-str CONFIG_DEFAULT_TCP_CONG bbr \
-            --set-str CONFIG_LOCALVERSION "-RedFox-rev20-Ultimate++"
+            --set-str CONFIG_LOCALVERSION "-RedFox-rev21-Final+"
           make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LLVM=1 LLVM_IAS=1 olddefconfig
           grep -E "CONFIG_KSU" out/.config
 
@@ -165,5 +173,5 @@ jobs:
       - name: Upload Compiled Kernel Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RMX3624-GKI-5.4-Image-rev20-Ultimate
+          name: RMX3624-GKI-5.4-Image-rev21-Final
           path: /home/runner/work/kernel/out/arch/arm64/boot/Image.gz
