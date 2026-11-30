@@ -152,11 +152,6 @@ jobs:
             -e CONFIG_TMPFS_XATTR \
             -e CONFIG_TMPFS_POSIX_ACL \
             --set-str CONFIG_DEFAULT_TCP_CONG bbr \
-            -d CONFIG_DEBUG_KERNEL \
-            -d CONFIG_DEBUG_INFO \
-            -d CONFIG_SLUB_DEBUG \
-            -d CONFIG_FTRACE \
-            -d CONFIG_PROFILING \
             --set-str CONFIG_LOCALVERSION "-RedFox-rev20-Ultimate++"
           make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LLVM=1 LLVM_IAS=1 olddefconfig
           grep -E "CONFIG_KSU" out/.config
