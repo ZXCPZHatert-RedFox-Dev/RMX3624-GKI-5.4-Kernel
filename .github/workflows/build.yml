@@ -1,4 +1,4 @@
-name: Build Custom Unisoc ums9230 Kernel 5.4 rev26-100PercentRoot (KernelSU v1.0.5 + A16/A17)
+name: Build Custom Unisoc ums9230 Kernel 5.4 rev25-UltimateFinal (KernelSU v1.0.5 + A16/A17)
 
 on:
   workflow_dispatch:
@@ -36,11 +36,6 @@ jobs:
         working-directory: /home/runner/work/kernel
         run: |
           python3 $GITHUB_WORKSPACE/apply_ksu_hooks.py
-          python3 -c 'f="drivers/kernelsu/ksu.c"; t=open(f).read().replace("#ifdef CONFIG_KPROBES
-	ksu_sucompat_init();
-	ksu_ksud_init();", "#if 1
-	ksu_sucompat_init();
-	ksu_ksud_init();"); open(f,"w").write(t); print("Patched ksu.c OK")'
 
       - name: Patch sprd_oled driver for true 4095 peak brightness
         working-directory: /home/runner/work/kernel
@@ -60,7 +55,7 @@ jobs:
                       print(txt[m.start():m.start()+320])
           '
 
-      - name: Apply Vendor Patches & Set Version rev26-100PercentRoot
+      - name: Apply Vendor Patches & Set Version rev25-UltimateFinal
         working-directory: /home/runner/work/kernel
         run: |
           sed -i 's/return -ENOEXEC;/return 0;/g' kernel/module.c
@@ -170,7 +165,7 @@ jobs:
             -e CONFIG_TMPFS_XATTR \
             -e CONFIG_TMPFS_POSIX_ACL \
             --set-str CONFIG_DEFAULT_TCP_CONG bbr \
-            --set-str CONFIG_LOCALVERSION "-RedFox-rev26-100PercentRoot+"
+            --set-str CONFIG_LOCALVERSION "-RedFox-rev25-UltimateFinal+"
           make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LLVM=1 LLVM_IAS=1 olddefconfig
           grep -E "CONFIG_ZSMALLOC|CONFIG_ZRAM|CONFIG_KSU" out/.config
 
@@ -183,5 +178,5 @@ jobs:
       - name: Upload Compiled Kernel Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RMX3624-GKI-5.4-Image-rev26-100PercentRoot
+          name: RMX3624-GKI-5.4-Image-rev25-UltimateFinal
           path: /home/runner/work/kernel/out/arch/arm64/boot/Image.gz
