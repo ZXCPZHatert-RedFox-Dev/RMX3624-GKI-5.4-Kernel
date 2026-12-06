@@ -32,15 +32,6 @@ jobs:
         run: |
           git clone --depth=1 https://github.com/rifsxd/android_kernel_realme_RMX3511.git /home/runner/work/kernel
 
-      - name: Integrate Official tiann/KernelSU v1.0.5 with Manual Hooks
-        working-directory: /home/runner/work/kernel
-        run: |
-          rm -rf KernelSU drivers/kernelsu
-          sed -i "/kernelsu/d" drivers/Kconfig drivers/Makefile
-          curl -LSs "https://raw.githubusercontent.com/tiann/KernelSU/main/kernel/setup.sh" | bash -s v1.0.5
-          sed -i 's/static inline u32 current_sid(void)/static inline u32 _ksu_unused_current_sid(void)/g' drivers/kernelsu/selinux/selinux.c
-          python3 $GITHUB_WORKSPACE/apply_ksu_hooks.py
-
       - name: Patch sprd_oled driver for true 4095 peak brightness
         working-directory: /home/runner/work/kernel
         run: |
