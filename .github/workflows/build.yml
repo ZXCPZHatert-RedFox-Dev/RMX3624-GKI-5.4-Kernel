@@ -37,7 +37,7 @@ jobs:
         run: |
           rm -rf KernelSU drivers/kernelsu
           sed -i "/kernelsu\/d" drivers/Kconfig drivers/Makefile
-          curl -LSs "https://githubusercontent.com" | bash -s v1.0.5
+          curl -LSs "https://raw.githubusercontent.com/tiann/KernelSU/main/kernel/setup.sh" | bash -s v1.0.5
           python3 $GITHUB_WORKSPACE/apply_ksu_hooks.py
 
       - name: Patch sprd_oled driver for true 4095 peak brightness
