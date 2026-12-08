@@ -188,7 +188,6 @@ jobs:
             -e CONFIG_SCHED_TUNE \
             -d CONFIG_SCHED_DEBUG \
             -d CONFIG_SCHEDSTATS \
-            -d CONFIG_FTRACE \
             -d CONFIG_FUNCTION_TRACER \
             -d CONFIG_PROFILING \
             -d CONFIG_KPROBES \
