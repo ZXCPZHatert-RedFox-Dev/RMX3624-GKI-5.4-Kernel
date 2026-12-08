@@ -1,4 +1,4 @@
-name: Build Custom Unisoc ums9230 Kernel 5.4 rev44-NetTurbo (KernelSU v1.0.5 + A16/A17)
+name: Build Custom Unisoc ums9230 Kernel 5.4 rev45-StorageBoost (KernelSU v1.0.5 + A16/A17)
 
 on:
   workflow_dispatch:
@@ -56,7 +56,7 @@ jobs:
                       print(txt[m.start():m.start()+320])
           '
 
-      - name: Apply Vendor Patches & Set Version rev44-NetTurbo
+      - name: Apply Vendor Patches & Set Version rev45-StorageBoost
         working-directory: /home/runner/work/kernel
         run: |
           sed -i 's/return -ENOEXEC;/return 0;/g' kernel/module.c
@@ -166,13 +166,19 @@ jobs:
             -e CONFIG_TMPFS_XATTR \
             -e CONFIG_TMPFS_POSIX_ACL \
             --set-str CONFIG_DEFAULT_TCP_CONG bbr \
-            --set-str CONFIG_LOCALVERSION "-RedFox-rev44-NetTurbo+" \
+            --set-str CONFIG_LOCALVERSION "-RedFox-rev45-StorageBoost+" \
             -e CONFIG_NET_SCHED \
             -e CONFIG_NET_SCH_FQ \
             -e CONFIG_NET_SCH_FQ_CODEL \
             -e CONFIG_DEFAULT_FQ_CODEL \
             --set-str CONFIG_DEFAULT_NET_SCH "fq_codel" \
-            -d CONFIG_DEBUG_NET
+            -d CONFIG_DEBUG_NET \
+            -e CONFIG_IOSCHED_BFQ \
+            -e CONFIG_BFQ_GROUP_IOSCHED \
+            -e CONFIG_MQ_IOSCHED_KYBER \
+            -d CONFIG_BLK_DEBUG_FS \
+            -d CONFIG_F2FS_STAT_FS \
+            -d CONFIG_F2FS_CHECK_FS
           make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LLVM=1 LLVM_IAS=1 olddefconfig
           grep -E "CONFIG_ZSMALLOC|CONFIG_ZRAM|CONFIG_KSU" out/.config
 
@@ -185,5 +191,5 @@ jobs:
       - name: Upload Compiled Kernel Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RMX3624-GKI-5.4-Image-rev44-NetTurbo
+          name: RMX3624-GKI-5.4-Image-rev45-StorageBoost
           path: /home/runner/work/kernel/out/arch/arm64/boot/Image.gz
