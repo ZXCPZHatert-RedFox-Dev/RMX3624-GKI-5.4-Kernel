@@ -1,4 +1,4 @@
-name: Build Custom Unisoc ums9230 Kernel 5.4 rev46-ZramTuning (KernelSU v1.0.5 + A16/A17)
+name: Build Custom Unisoc ums9230 Kernel 5.4 rev47-SchedBoost (KernelSU v1.0.5 + A16/A17)
 
 on:
   workflow_dispatch:
@@ -56,7 +56,7 @@ jobs:
                       print(txt[m.start():m.start()+320])
           '
 
-      - name: Apply Vendor Patches & Set Version rev46-ZramTuning
+      - name: Apply Vendor Patches & Set Version rev47-SchedBoost
         working-directory: /home/runner/work/kernel
         run: |
           sed -i 's/return -ENOEXEC;/return 0;/g' kernel/module.c
@@ -166,7 +166,7 @@ jobs:
             -e CONFIG_TMPFS_XATTR \
             -e CONFIG_TMPFS_POSIX_ACL \
             --set-str CONFIG_DEFAULT_TCP_CONG bbr \
-            --set-str CONFIG_LOCALVERSION "-RedFox-rev46-ZramTuning+" \
+            --set-str CONFIG_LOCALVERSION "-RedFox-rev47-SchedBoost+" \
             -e CONFIG_NET_SCHED \
             -e CONFIG_NET_SCH_FQ \
             -e CONFIG_NET_SCH_FQ_CODEL \
@@ -182,7 +182,12 @@ jobs:
             -e CONFIG_ZRAM_WRITEBACK \
             -e CONFIG_ZRAM_MEMORY_TRACKING \
             -d CONFIG_DEBUG_VM \
-            -d CONFIG_DEBUG_VM_VMACACHE
+            -d CONFIG_DEBUG_VM_VMACACHE \
+            -e CONFIG_UCLAMP_TASK \
+            -e CONFIG_UCLAMP_TASK_GROUP \
+            -e CONFIG_SCHED_TUNE \
+            -d CONFIG_SCHED_DEBUG \
+            -d CONFIG_SCHEDSTATS
           make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LLVM=1 LLVM_IAS=1 olddefconfig
           grep -E "CONFIG_ZSMALLOC|CONFIG_ZRAM|CONFIG_KSU" out/.config
 
@@ -195,5 +200,5 @@ jobs:
       - name: Upload Compiled Kernel Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RMX3624-GKI-5.4-Image-rev46-ZramTuning
+          name: RMX3624-GKI-5.4-Image-rev47-SchedBoost
           path: /home/runner/work/kernel/out/arch/arm64/boot/Image.gz
