@@ -190,7 +190,7 @@ jobs:
             -e CONFIG_CPU_IDLE_GOV_LADDER \
             -e CONFIG_PM_AUTOSLEEP \
             -d CONFIG_PM_DEBUG
-          make O=out ARCH=arm64 rmx3624_rev46_base_defconfig
+          cp $GITHUB_WORKSPACE/arch/arm64/configs/rmx3624_rev46_base_defconfig arch/arm64/configs/ && make O=out ARCH=arm64 rmx3624_rev46_base_defconfig
           grep -E "CONFIG_ZSMALLOC|CONFIG_ZRAM|CONFIG_KSU" out/.config
 
       - name: Compile Kernel Image.gz
